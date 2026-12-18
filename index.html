@@ -74,6 +74,9 @@ ol a:active{transform:scale(.99)}
 #volver:active{transform:scale(.96);background:var(--titulo);color:var(--bg)}
 .top button{width:52px;height:52px;border-radius:50%;border:2px solid var(--titulo);background:var(--card);color:var(--titulo);font:700 28px/1 "Nunito Sans",sans-serif;cursor:pointer;transition:transform .12s ease,background .12s ease,color .12s ease}
 .top button:active{transform:scale(.94);background:var(--titulo);color:var(--bg)}
+.top button.on{background:var(--titulo);color:var(--bg)}
+#pantalla{display:grid;place-items:center}
+#pantalla[hidden]{display:none}
 #letra h2{position:sticky;top:76px;z-index:2;background:var(--bg);border-bottom:1px solid var(--line);font-size:clamp(26px,6.5vw,36px);margin:0 -22px 22px;padding:6px 22px 14px;color:var(--titulo)}
 #texto{font-size:21px;line-height:1.65}
 .hint{color:var(--soft);font-size:13.5px;text-align:center;margin:-10px 0 18px}
@@ -87,6 +90,7 @@ ol a:active{transform:scale(.99)}
     <a id="volver" href="#">← Volver</a>
     <button id="menos" aria-label="Achicar letra">−</button>
     <button id="mas" aria-label="Agrandar letra">+</button>
+    <button id="pantalla" aria-label="Pantalla completa" hidden><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
   </div>
   <h2 id="titulo"></h2>
   <p class="hint">Tocá la estrofa que están cantando para no perder el hilo.</p>
@@ -429,6 +433,12 @@ $("volver").onclick=e=>{e.preventDefault();history.replaceState(null,"",location
 let fs=21; try{fs=+localStorage.getItem("tam")||21}catch(e){}
 function tam(d){fs=Math.min(36,Math.max(15,fs+d));$("texto").style.fontSize=fs+"px";try{localStorage.setItem("tam",fs)}catch(e){}}
 $("mas").onclick=()=>tam(2); $("menos").onclick=()=>tam(-2); tam(0);
+const raiz=document.documentElement, fsb=$("pantalla");
+if(raiz.requestFullscreen){
+  fsb.hidden=false;
+  fsb.onclick=()=>{ try{ (document.fullscreenElement?document.exitFullscreen():raiz.requestFullscreen()).catch(()=>{}) }catch(e){} };
+  addEventListener("fullscreenchange",()=>fsb.classList.toggle("on",!!document.fullscreenElement));
+}
 addEventListener("hashchange",show);
 load();
 }
