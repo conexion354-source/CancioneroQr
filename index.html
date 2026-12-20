@@ -82,6 +82,10 @@ ol a:active{transform:scale(.99)}
 .hint{color:var(--soft);font-size:13.5px;text-align:center;margin:-10px 0 18px}
 .st{position:relative;white-space:pre-line;padding:10px 12px 10px 34px;margin-bottom:6px;border-radius:12px;border-left:3px solid transparent;scroll-margin-top:150px;cursor:pointer;transition:background .15s ease}
 .st::before{content:attr(data-n);position:absolute;left:8px;top:13px;font:15px/1 "Playfair Display",Georgia,serif;color:var(--soft)}
+.st .ln{display:block}
+.st .r{border-left:3px solid rgba(217,169,41,.55);padding-left:11px;margin-left:-14px}
+.st .r b{font:700 .58em/1 "Nunito Sans",sans-serif;color:var(--gold);vertical-align:super;margin-left:7px;letter-spacing:.05em}
+.nota{display:block;font:italic 700 .62em/1.4 "Nunito Sans",sans-serif;letter-spacing:.07em;color:var(--gold);margin:2px 0 7px}
 .st.on{background:light-dark(#fdf2d6,#1c2d60);border-left-color:var(--gold)}
 .st.on::before{color:var(--gold)}
 </style>
@@ -127,11 +131,21 @@ es un día de alegría y felicidad.
 Campanas por doquier resuenan sin cesar,
 proclaman con placer que hoy es Navidad.
 
+//Navidad, Navidad, hoy es Navidad,
+es un día de alegría y felicidad.//
+
 Hoy nació Jesús y llegó la paz,
 y sobre la tierra hay felicidad.
 
+//Navidad, Navidad, hoy es Navidad,
+es un día de alegría y felicidad.//
+
 Los niños que aquí están no dejan de cantar,
-en este día de amor y buena voluntad.` },
+en este día de amor y buena voluntad.
+
+(Se repite 2 veces)
+//Navidad, Navidad, hoy es Navidad,
+es un día de alegría y felicidad.//` },
 
   { t: "¡Oh santísimo, felicísimo!",
     l: `¡Oh santísimo, felicísimo,
@@ -168,6 +182,8 @@ al mortal conmueva:
 grato tiempo de Navidad!
 Príncipe del cielo,
 danos tu consuelo:
+
+(Se repite 3 veces)
 ¡Alegría, alegría, cristiandad!
 ¡Alegría, alegría, cristiandad!` },
 
@@ -208,6 +224,7 @@ El rey Jesucristo
 Reina por los siglos
 Jesús el vencedor.
 
+(Se repite 2 veces)
 Venid y adoremos
 Venid y adoremos
 Venid y adoremos
@@ -326,7 +343,17 @@ con gracia y con poder;
 A las naciones mostrarán
 Su amor y su poder,
 Su amor y su poder,
-Su amor, su amor y su poder.` },
+Su amor, su amor y su poder.
+
+Rompió mis cadenas, me dio vida nueva
+Y al fondo del mar echó mi maldad
+Lavó mis pecados y me ha perdonado
+Solo en el nombre de Jesús.
+
+Rompió mis cadenas, me dio vida nueva
+Y al fondo del mar echó mi maldad
+Lavó mis pecados y me ha perdonado
+Solo en el nombre de Jesús hay libertad.` },
 
   { t: "Admirable Consejero",
     l: `El pueblo que andaba en tinieblas
@@ -350,6 +377,28 @@ niño que haces vivir...
 Pues eres el Admirable Consejero,
 Dios Fuerte, Padre Eterno,
 Príncipe de Paz...` },
+
+  { t: "Noche de Paz (cierre)",
+    l: `Noche de paz, noche de amor
+Todo duerme en derredor
+Entre los astros que esparcen su luz
+Bella anunciando al niño Jesús
+(se repite 2 veces)
+//Brilla la estrella de paz//
+
+Noche de paz, noche de amor
+Oye humilde y fiel Pastor
+Coros celestes que anuncian salud
+Gracias y glorias en gran Plenitud
+//Por nuestro buen Redentor//
+
+Noche de paz, noche de amor
+Ved que bello resplandor
+Luce en el rostro del Niño Jesús
+En el pesebre del mundo, la Luz.
+
+Astro de eterno fulgor
+Astro de eterno fulgor.` },
 
 ];
 
@@ -402,11 +451,30 @@ async function load(){
   }
   render();
 }
+function armar(d,bloque){
+  let abierto=0, notado=false;
+  const nota=t=>{notado=true;const n=document.createElement("div");n.className="nota";n.textContent=t.trim().replace(/^./,c=>c.toUpperCase());d.appendChild(n)};
+  bloque.split("\n").map(x=>x.trim()).filter(x=>x).forEach(ln=>{
+    const m=ln.match(/^\[(.+)\]$/)||ln.match(/^\((.*repit.*)\)$/i);
+    if(m){ nota(m[1]); return }
+    let post=null;
+    ln=ln.replace(/\s*\(([^)]*repit[^)]*)\)\s*$/i,(x,y)=>{post=y;return ""}).trim();
+    let rep=abierto, fin=0;
+    const ini=ln.match(/^(\/+)/);
+    if(ini&&!abierto){ rep=ini[1].length; ln=ln.slice(ini[1].length).trim(); abierto=rep }
+    const cie=ln.match(/(\/+)$/);
+    if(cie&&abierto){ fin=Math.max(abierto,cie[1].length); ln=ln.slice(0,-cie[1].length).trim(); abierto=0; rep=fin }
+    const e=document.createElement("div"); e.className="ln"+(rep?" r":""); e.textContent=ln;
+    if(fin>1&&!post&&!notado){ const b=document.createElement("b"); b.textContent="\u00d7"+fin; e.appendChild(b) }
+    d.appendChild(e);
+    if(post) nota(post);
+  });
+}
 function estrofas(letra,id){
   const c=$("texto"); c.innerHTML="";
   letra.split(/\n\s*\n/).forEach((p,i)=>{
     const d=document.createElement("div");
-    d.className="st"; d.dataset.n=i+1; d.textContent=p.trim(); d.tabIndex=0;
+    d.className="st"; d.dataset.n=i+1; d.tabIndex=0; armar(d,p);
     d.onclick=()=>{
       const ya=d.classList.contains("on");
       c.querySelectorAll(".st.on").forEach(e=>e.classList.remove("on"));
